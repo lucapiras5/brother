@@ -1,0 +1,92 @@
+body {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  max-width: 1280px;
+  margin: auto;
+  padding: 16px;
+
+  
+  color: #444;
+}
+
+.testo-l {
+    font-size: 1.13rem;
+}
+.testo-xl {
+    font-size: 1.28rem;
+}
+
+textarea {
+    width: 100%;
+    min-height: 16rem;
+    resize: none;
+}
+
+table {
+    border-collapse: collapse;
+    text-align: center;
+}
+td { padding: 8px 16px; }
+tr:hover {
+    background-color: #eee;
+}
+
+
+.titoletto {
+  font-size: 1.5rem;
+  margin: 32px 0;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  margin: 16px;
+  gap: 16px;
+}
+
+.lista .opzioni {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.consiglio {
+  font-size: 0.9rem;
+}
+
+.md-table {
+  border-collapse: collapse;
+  margin: auto;
+  width: 100%;
+
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.md-table th,
+.md-table td {
+  text-align: left;
+  padding: 16px; /* Material spec: 16dp cell padding */
+}
+
+.md-table thead th {
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.87);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.md-table tbody tr {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.md-table tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.04); /* row hover */
+}
+
+.md-table th {
+  height: 56px; /* header row height */
+}
+
+.md-table td {
+  height: 52px; /* body row height */
+  color: rgba(0, 0, 0, 0.87);
+}
