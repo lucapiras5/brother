@@ -11,12 +11,35 @@ function Titoletto({ titoletto, children }: { titoletto: string; children: React
   );
 }
 
+function Istruzioni() {
+  return <Titoletto titoletto="Istruzioni">
+
+    <ol>
+      <li>
+        <a target="_blank" href="https://iampe.agenziaentrate.gov.it/sam/UI/Login?realm=/agenziaentrate">Accedi all'area riservata</a> della Agenzia delle Entrate
+      </li>
+
+      <li>
+        <a target="_blank" href="https://sister.agenziaentrate.gov.it/CitizenIspezioni/visCondizioniUtilizzo.jsp">Accetta le condizioni</a> e seleziona l'ufficio
+      </li>
+
+      <li>
+        <a target="_blank" href="https://sister.agenziaentrate.gov.it/CitizenIspezioni/Vis/SceltaLink.do?tipoRicerca=VIMM">Esegui la ricerca per immobile sul Sister</a>
+      </li>
+
+      <li>Copia tutto il testo nella pagina ed incollalo nel campo <em>Testo pagina</em></li>
+      <li>Indica il piano e la dimensione dell'immobile nella sezione <em>Filtri</em></li>
+    </ol>
+
+  </Titoletto>
+}
+
 export default function App() {
   const [pagina, setPagina] = useState("");
-  const [dimensione, setDimensione] = useState(0);
+  const [dimensione, setDimensione] = useState("0");
+  const [dimensioneMinimaVani, setDimensioneMinimaVani] = useState("15");
   const [piano, setPiano] = useState("");
   const [listaSubalterni, setListaSubalterni] = useState<Subalterno[]>(estraiSubalterniDaPagina(pagina));
-  const [mostraTextarea, setMostraTextarea] = useState(false);
 
   useEffect(() => {
     if (pagina) {
@@ -25,14 +48,18 @@ export default function App() {
   }, [pagina]);
 
   const subalterniFiltrati = listaSubalterni.filter((s) => {
+    const dimensioneNumero = parseInt(dimensione)
+    const dimensioneMinimaVaniNumvero = parseInt(dimensioneMinimaVani)
     if (piano) {
       const regexPiano = new RegExp(`piano.*${piano}`, "i");
       if (!s.indirizzo.match(regexPiano)) return false;
     }
 
     if (dimensione) {
-      console.log(s.stimaMqMin, dimensione, s.stimaMqMax);
-      if (dimensione < s.stimaMqMin || dimensione > s.stimaMqMax) {
+      const stimaMqMin = s.unita === 'mq' ? s.valore : s.valore * dimensioneMinimaVaniNumvero;
+      const stimaMqMax = s.unita === 'mq' ? s.valore : s.valore * 20;
+
+      if (dimensioneNumero < stimaMqMin || dimensioneNumero > stimaMqMax) {
         return false;
       }
     }
@@ -40,39 +67,36 @@ export default function App() {
     return true;
   });
 
-  const istruzioni = (
-    <>
-      <div className="titoletto">Istruzioni</div>
+  function Tabella({ subalterni }: { subalterni: Subalterno[] }) {
+    return <table>
+      <thead><tr>
+        <th>Subalterno</th>
+        <th>Indirizzo</th>
+        <th>Dimensione</th>
+        <th>Categoria</th>
+      </tr>
+      </thead>
+      <tbody>
+        {subalterni.map((s) => (
+          <tr key={`${s.sub}-${s.indirizzo}`}>
+            <td>{s.sub}</td>
+            <td>{s.indirizzo || "n.d."}</td>
+            <td>{s.consistenza ? s.unita === 'mq' ? `${s.valore} m.q.` : `${s.valore} vani (da ${s.valore * parseInt(dimensioneMinimaVani)} a ${s.valore * 20} m.q.)` : "n.d."}</td>
+            <td>{s.categoria}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  }
 
-      <ol>
-        <li>
-          Esegui la ricerca sul{" "}
-          <a href="https://sister.agenziaentrate.gov.it/CitizenIspezioni/Vis/SceltaLink.do?tipoRicerca=VIMM">Sister</a>
-        </li>
-        <li>
-          Copia l'intera pagina con <em>Ctrl-A Ctrl-C</em> e{" "}
-          <button type="button" onClick={() => navigator.clipboard.readText().then(setPagina)}>
-            clicca per analizzarla
-          </button>
-        </li>
-        <li>
-          In alternativa{" "}
-          <button type="button" onClick={() => setMostraTextarea(!mostraTextarea)}>
-            {mostraTextarea ? "nascondi" : "mostra"} l'input per il testo della pagina
-          </button>{" "}
-          ed incollala manualmente
-        </li>
-      </ol>
-    </>
-  );
+  const  testoPagina = <Titoletto titoletto="Testo pagina">
+      <textarea value={pagina} rows={8} onChange={(e) => setPagina(e.target.value)}></textarea>
+    </Titoletto>
 
-  const filtri = (
-    <>
-      <div className="titoletto">Filtri</div>
-
+  const filtri = <Titoletto titoletto="Filtri">
       <div className="lista">
         <div className="opzioni">
-          Piano <input type="text" value={piano} onChange={(e) => setPiano(e.target.value)} />{" "}
+          Piano <input type="text" size={10} value={piano} onChange={(e) => setPiano(e.target.value)} />{" "}
           <span className="consiglio">
             Usare <em>t</em> per il piano terra.
           </span>
@@ -80,40 +104,26 @@ export default function App() {
 
         <div className="opzioni">
           Superficie{" "}
-          <input type="number" value={dimensione} onChange={(e) => setDimensione(parseInt(e.target.value))} />{" "}
-          <span className="consiglio">In metri quadrati.</span>
+          <input type="number" size={5} value={dimensione} onChange={(e) => setDimensione(e.target.value)} />{" "}
+          <span className="consiglio">Superficie dell'immobile in metri quadrati.</span>
+        </div>
+
+        <div className="opzioni">
+          Dimensione minima vani{" "}
+          <input size={2} value={dimensioneMinimaVani} onChange={(e) => setDimensioneMinimaVani(e.target.value)} />{" "}
+          <span className="consiglio">In metri quadrati. Di default &egrave; 15, pu&ograve; essere abbassata fino a 9.</span>
         </div>
       </div>
-    </>
-  );
-
-  const tabella = (
-    <table>
-      <tr>
-        <th>Subalterno</th>
-        <th>Indirizzo</th>
-        <th>Dimensione</th>
-        <th>Categoria</th>
-      </tr>
-      {subalterniFiltrati.map((s) => (
-        <tr key={s.sub}>
-          <td>{s.sub}</td>
-          <td>{s.indirizzo || "n.d."}</td>
-          <td>{s.consistenza ? s.stimaDiscorsiva : "n.d."}</td>
-          <td>{s.categoria}</td>
-        </tr>
-      ))}
-    </table>
-  );
+    </Titoletto>
 
   return (
-    <div onPaste={() => navigator.clipboard.readText().then(setPagina)}>
+    <div>
       <div>
-        {istruzioni}
-
+        <div className="titolo">Brother</div>
+        <p>Strumento per filtrare i risultati prodotti dal Sister (Sistema InterScambio TERritorio)</p>
+        <Istruzioni />
+        {testoPagina}
         {filtri}
-
-        {/* <textarea value={pagina} onChange={(e) => setPagina(e.target.value)}></textarea> */}
 
         <div className="titoletto">
           {subalterniFiltrati.length
@@ -121,13 +131,7 @@ export default function App() {
             : `Nessun risultato corrisponde ai criteri`}
         </div>
 
-        {subalterniFiltrati.length ? tabella : null}
-
-        {mostraTextarea && (
-          <Titoletto titoletto="Testo della pagina">
-            <textarea onChange={(ev) => setPagina(ev.target.value)}>{pagina}</textarea>
-          </Titoletto>
-        )}
+        <Tabella subalterni={subalterniFiltrati} />
       </div>
     </div>
   );

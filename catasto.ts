@@ -5,9 +5,8 @@ export interface Subalterno {
   indirizzo: string;
   categoria: string;
   consistenza: string;
-  stimaMqMin: number;
-  stimaMqMax: number;
-  stimaDiscorsiva: string;
+  unita: 'vani' | 'mq';
+  valore: number;
 }
 
 export function estraiSubalterniDaPagina(pagina: string) {
@@ -24,20 +23,13 @@ export function estraiSubalternoDaRiga(riga: string): Subalterno {
     categoria = campi[5],
     consistenza = campi[7];
 
-  let stimaMqMin = 0,
-    stimaMqMax = 0,
-	stimaDiscorsiva = '';
+  let unita: 'vani' | 'mq' = 'vani', valore = 0
 
   if (consistenza.includes("van")) {
-    const vani = parseFloat(consistenza.split(" ")[0].replace(",", "."));
-    stimaMqMin = vani * 15;
-    stimaMqMax = vani * 20;
-	stimaDiscorsiva = `${consistenza}; tra ${stimaMqMin} e ${stimaMqMax} m.q.`
+    valore = parseFloat(consistenza.split(" ")[0].replace(",", "."));
   } else if (consistenza.includes("m2")) {
-    const mq = parseInt(consistenza.split(" ")[0]);
-    stimaMqMin = mq;
-    stimaMqMax = mq;
-	stimaDiscorsiva = `${mq} m.q.`
+    unita = 'mq'
+    valore = parseInt(consistenza.split(" ")[0]);
   }
-  return { foglio, particella, sub, indirizzo, categoria, consistenza, stimaMqMin, stimaMqMax, stimaDiscorsiva };
+  return { foglio, particella, sub, indirizzo, categoria, consistenza, unita, valore };
 }
